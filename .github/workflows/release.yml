@@ -54,7 +54,9 @@ jobs:
           & "$app\python\python.exe" "$app\code\player\launcher.py" --headless --practice --check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
-        with: {name: installer-${{ matrix.target }}, path: "dist/*"}
+        with:
+          name: installer-${{ matrix.target }}
+          path: dist/*
 
   release:
     needs: installer
