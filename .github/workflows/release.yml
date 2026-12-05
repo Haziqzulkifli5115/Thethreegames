@@ -40,6 +40,8 @@ jobs:
       - if: matrix.target == 'windows'
         run: choco install innosetup --no-progress -y
       - run: python player/build.py --target ${{ matrix.target }} --pages pages --work build --dist dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Install it the way a player would, then start it headless and play one step of each game.
       - if: matrix.target == 'linux'
         run: |

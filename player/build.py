@@ -44,10 +44,27 @@ def run(command, **options):
     subprocess.run([str(c) for c in command], check=True, **options)
 
 
-def fetch(url, accept="application/octet-stream"):
-    request = urllib.request.Request(url, headers={"User-Agent": "ai-arcade-build", "Accept": accept})
-    with urllib.request.urlopen(request, timeout=120) as reply:
-        return reply.read()
+def fetch(url, accept="application/octet-stream", tries=4):
+    """Download url. On GitHub Actions the API call carries the job's own GITHUB_TOKEN, because
+    anonymous API calls from shared runners hit GitHub's rate limit (HTTP 403). The token is only
+    ever sent to api.github.com, never to the file downloads."""
+    import time
+    import urllib.error
+
+    headers = {"User-Agent": "ai-arcade-build", "Accept": accept}
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token and url.startswith("https://api.github.com/"):
+        headers["Authorization"] = f"Bearer {token}"
+    for attempt in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as reply:
+                return reply.read()
+        except urllib.error.HTTPError as error:
+            if error.code not in (403, 429, 500, 502, 503) or attempt == tries:
+                raise
+            wait = 15 * attempt
+            say(f"GitHub answered {error.code}; trying again in {wait}s ({attempt}/{tries})")
+            time.sleep(wait)
 
 
 def portable_python(target, cache):
