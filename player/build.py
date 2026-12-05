@@ -200,6 +200,8 @@ def windows_installer(app, dist):
     iscc = next((c for c in candidates if c.name and c.is_file()), None)
     if not iscc:
         raise SystemExit("Inno Setup 6 (ISCC.exe) not found. Install it, or set ISCC to its path.")
+    # Inno Setup reads relative paths from the .iss file's own folder, so always pass absolute ones.
+    app, dist = Path(app).resolve(), Path(dist).resolve()
     run([iscc, f"/DAppVersion={VERSION}", f"/DSourceDir={app}", f"/DOutputDir={dist}", ROOT / "player" / "windows" / "arcade.iss"])
     return dist / f"AI-Arcade-{VERSION}-windows-x64-setup.exe"
 
@@ -241,10 +243,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if (args.target == "windows") != (sys.platform == "win32") or platform.machine().lower() not in ("amd64", "x86_64"):
         raise SystemExit(f"Build the {args.target} installer on {args.target} x64 (the bundled packages are platform-specific).")
-    work, dist = Path(args.work), Path(args.dist)
+    work, dist = Path(args.work).resolve(), Path(args.dist).resolve()
     out = work / args.target
     dist.mkdir(parents=True, exist_ok=True)
-    pages = Path(args.pages) if args.pages else build_pages(work)
+    pages = Path(args.pages).resolve() if args.pages else build_pages(work)
     if not (pages / "index.html").exists() and not (pages / "200.html").exists():
         raise SystemExit(f"No generated pages in {pages}")
     app = assemble(args.target, out, pages, work / "cache", clean=args.clean)
