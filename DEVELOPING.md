@@ -11,7 +11,7 @@ This guide is for someone who wants to change the code. If you only want to play
 | Docker | Docker Desktop (Windows) or Docker Engine with the compose plugin (Linux), running | `docker compose version` |
 | Git | any recent | `git --version` |
 
-An OpenAI API key is optional. Without one, every game uses the free practice model, so all tests and evals run with no key.
+A model API key is optional, and any provider works (the arcade is model agnostic). Without a key, every game uses the free practice model, so all tests and evals run with no key.
 
 ## Set up (once)
 
@@ -40,7 +40,7 @@ Setup (`scripts/dev.py setup`) does this:
 4. Runs `npm ci` in `web/`.
 5. Starts PostgreSQL (127.0.0.1:55432), Redis (127.0.0.1:56379) and Mailpit (inbox at http://localhost:8025, SMTP on 1025) in Docker.
 
-To use the real model, put your key in `.env`: `OPENAI_API_KEY=...`. Also set `OPENAI_PRICE_INPUT_PER_M` and `OPENAI_PRICE_OUTPUT_PER_M`, so the logs and report show cost. `LLM_PROVIDER=fake` forces the practice model even when a key is set.
+To use a real model, set `LLM_PROVIDER` (for example `openai`, `anthropic`, `gemini`, `ollama`), `LLM_MODEL` and `LLM_API_KEY` in `.env`. Also set `PRICE_INPUT_PER_M` and `PRICE_OUTPUT_PER_M`, so the logs and report show cost. `LLM_PROVIDER=fake` forces the practice model even when a key is set. For a provider other than OpenAI, install its LangChain package in the mystery environment (for example `pip install langchain-anthropic`). See "Choosing a model provider" in README.md.
 
 ## Start, use, stop
 
@@ -167,5 +167,5 @@ Bump `player/VERSION` with each release. The player's data lives outside the ins
 | Gateway cannot reach PostgreSQL | `docker compose ps` should show postgres healthy. `DB_PORT` in `.env` must be `55432`. |
 | Login works but reset mail never arrives | Mailpit must be up (http://localhost:8025), with `SMTP_HOST=localhost` and `SMTP_PORT=1025` in `.env`. |
 | `password authentication failed` after changing `DB_PASSWORD` | The database keeps its first password. Change it back, or start again with `docker compose down -v` (this deletes local players). |
-| A game says the key was refused | Check `OPENAI_API_KEY` in `.env`, or set `LLM_PROVIDER=fake`. |
+| A game says the key was refused | Check `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY` in `.env` belong to the same provider, or set `LLM_PROVIDER=fake`. |
 | CrewAI or ADK import errors | That service's environment is incomplete. Delete `.venvs/<service>` and run setup again. |

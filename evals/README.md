@@ -10,7 +10,7 @@ python evals/run.py --model real
 ```
 
 `--model fake` is free and repeatable: it tests the plumbing and every code guard. `--model real` uses
-`OPENAI_API_KEY` from `.env` and also measures quality with model-graded checks. The command prints
+the model set by `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY` in `.env` and also measures quality with model-graded checks. The command prints
 PASS or FAIL for each game and exits with code 0 only when all three pass.
 
 ## What is in it

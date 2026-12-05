@@ -1,7 +1,8 @@
 # The whole AI Arcade with one command:   docker compose up --build
 # Open http://localhost:3100. Mail (password resets) arrives at http://localhost:8025.
 #
-# With no .env, or OPENAI_API_KEY empty, or LLM_PROVIDER=fake, the games use the free practice model.
+# Model agnostic: LLM_PROVIDER, LLM_MODEL and LLM_API_KEY in .env pick any provider (openai, anthropic, gemini...).
+# With no .env, no key, or LLM_PROVIDER=fake, the games use the free practice model.
 # Settings come from .env through ${...} below; nothing else from .env enters a container.
 # Secrets (JWT, gateway-to-game, database) are created once, at random, in the private
 # "secrets" volume, unless .env sets JWT_SECRET / INTERNAL_SECRET / DB_PASSWORD the first time.
@@ -21,12 +22,12 @@ x-secrets-mount: &secrets-mount secrets:/run/arcade-secrets:ro
 
 x-model: &model
   LLM_PROVIDER: ${LLM_PROVIDER:-}
-  OPENAI_MODEL: ${OPENAI_MODEL:-}
-  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-  OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+  LLM_MODEL: ${LLM_MODEL:-${OPENAI_MODEL:-}}
+  LLM_API_KEY: ${LLM_API_KEY:-${OPENAI_API_KEY:-}}
+  LLM_BASE_URL: ${LLM_BASE_URL:-${OPENAI_BASE_URL:-}}
   LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-low}
-  OPENAI_PRICE_INPUT_PER_M: ${OPENAI_PRICE_INPUT_PER_M:-0}
-  OPENAI_PRICE_OUTPUT_PER_M: ${OPENAI_PRICE_OUTPUT_PER_M:-0}
+  PRICE_INPUT_PER_M: ${PRICE_INPUT_PER_M:-${OPENAI_PRICE_INPUT_PER_M:-0}}
+  PRICE_OUTPUT_PER_M: ${PRICE_OUTPUT_PER_M:-${OPENAI_PRICE_OUTPUT_PER_M:-0}}
   INTERNAL_SECRET_FILE: /run/arcade-secrets/internal_secret
   TRACE_DIR: /data/traces
   LOG_DIR: /data/logs

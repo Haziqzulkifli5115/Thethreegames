@@ -40,7 +40,7 @@ FIELDS = (
 )
 DROP = {
     "password", "password_again", "current", "token", "access_token", "refresh_token", "reset_token",
-    "cookie", "cookies", "authorization", "api_key", "openai_api_key", "secret", "internal_secret",
+    "cookie", "cookies", "authorization", "api_key", "llm_api_key", "openai_api_key", "secret", "internal_secret",
     "jwt", "jwt_secret", "db_password", "email", "prompt", "prompts", "messages", "system",
     "killer", "weapon_answer", "solution", "correct", "correct_answer", "answer_key", "key",
 }
@@ -51,7 +51,7 @@ SCRUB = [
     (re.compile(r"(?i)(token|password|secret|api_key)=[^\s&\"']+"), r"\1=[hidden]"),
     (re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"), "[email]"),
 ]
-SECRET_SETTINGS = ("OPENAI_API_KEY", "INTERNAL_SECRET", "JWT_SECRET", "DB_PASSWORD")
+SECRET_SETTINGS = ("LLM_API_KEY", "INTERNAL_SECRET", "JWT_SECRET", "DB_PASSWORD")
 MAX_TEXT = 300
 GAMES = ("mystery", "kitchen", "quiz")
 
@@ -105,7 +105,7 @@ def clean(value, depth=0):
 
 def price():
     try:
-        return float(setting("OPENAI_PRICE_INPUT_PER_M", "0") or 0), float(setting("OPENAI_PRICE_OUTPUT_PER_M", "0") or 0)
+        return float(setting("PRICE_INPUT_PER_M", "0") or 0), float(setting("PRICE_OUTPUT_PER_M", "0") or 0)
     except ValueError:
         return 0.0, 0.0
 

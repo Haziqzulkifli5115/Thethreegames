@@ -33,7 +33,7 @@ DEV_SETTINGS = {
     "DB_HOST": "localhost", "DB_PORT": "55432", "DB_NAME": "threegames", "DB_USER": "postgres",
     "REDIS_URL": "redis://localhost:56379/0", "SITE_URL": "http://localhost:3100", "COOKIE_SECURE": "false",
     "TRUSTED_PROXIES": "127.0.0.1", "SMTP_HOST": "localhost", "SMTP_PORT": "1025", "MAIL_FROM": "arcade@localhost",
-    "OPENAI_MODEL": "gpt-6-luna", "LLM_REASONING_EFFORT": "low",
+    "LLM_MODEL": "gpt-6-luna", "LLM_REASONING_EFFORT": "low",
 }
 GENERATED = ("DB_PASSWORD", "JWT_SECRET", "INTERNAL_SECRET")
 
@@ -113,7 +113,7 @@ def make_env():
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     if not WINDOWS:
         os.chmod(target, 0o600)
-    say("made .env with random secrets. Add OPENAI_API_KEY to use the real model (empty = practice model).")
+    say("made .env with random secrets. To use a real model set LLM_PROVIDER, LLM_MODEL and LLM_API_KEY (LLM_PROVIDER=fake = practice model).")
 
 
 def make_venvs():

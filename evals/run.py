@@ -1,7 +1,7 @@
 """Eval gate: runs every game's eval cases and prints PASS or FAIL per game against fixed thresholds.
 
     python evals/run.py --model fake      # free and repeatable: tests the plumbing and every code guard
-    python evals/run.py --model real      # uses OPENAI_API_KEY: also measures quality with model-graded checks
+    python evals/run.py --model real      # uses LLM_PROVIDER/LLM_MODEL/LLM_API_KEY: also measures quality with model-graded checks
 
 Exit code 0 only when every game passes. Each game's cases run in that game's own Python
 environment (each game has its own packages): set EVAL_PYTHON_MYSTERY / _KITCHEN / _QUIZ to choose

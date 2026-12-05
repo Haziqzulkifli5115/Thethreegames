@@ -15,7 +15,7 @@ flowchart LR
     G -->|"X-Internal-Secret · X-Player-Id · X-Request-Id"| MY["Midnight Mansion :8301<br/>LangChain + LangGraph"]
     G --> KI["Fridge Wars :8302<br/>CrewAI"]
     G --> QU["Quiz Showdown :8303<br/>Google ADK"]
-    MY & KI & QU -->|"key stays here"| L["Model (OpenAI)<br/>or the practice model"]
+    MY & KI & QU -->|"key stays here"| L["Any model provider (LLM_PROVIDER)<br/>or the practice model"]
 ```
 
 ```

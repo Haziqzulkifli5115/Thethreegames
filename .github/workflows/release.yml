@@ -69,4 +69,4 @@ jobs:
           body: |
             **Windows:** download `AI-Arcade-*-windows-x64-setup.exe`, run it, then open AI Arcade from the Start menu.
             **Linux:** download `AI-Arcade-*-linux-x64.run`, run `sh AI-Arcade-*-linux-x64.run`, then open AI Arcade from the applications menu.
-            On the first start it asks for your OpenAI API key. The `.sha256` files let you check the downloads.
+            On the first start it asks you to pick a model provider (OpenAI, Anthropic, Gemini, Ollama and more) and enter its API key. The `.sha256` files let you check the downloads.

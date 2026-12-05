@@ -7,7 +7,7 @@
 The three game services must be running (docker compose up, or see DEVELOPING.md). The report plays
 them directly, as the gateway does, so no player rate limit gets in the way. Token counts come from
 the services' own records of each model reply (GET /internal/calls/<id>), never from a guess here.
-Prices come from .env (OPENAI_PRICE_INPUT_PER_M, OPENAI_PRICE_OUTPUT_PER_M).
+Prices come from .env (PRICE_INPUT_PER_M, PRICE_OUTPUT_PER_M), for whichever provider is set.
 
 Writes reports/cost_report_<date>.csv (one row per model call), reports/actions_<date>.csv (one row
 per player action), reports/summary.json and reports/cost_report_<date>.md.

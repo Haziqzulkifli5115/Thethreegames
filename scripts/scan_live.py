@@ -20,7 +20,7 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
 ENV = dotenv_values(ROOT / ".env")
-SECRET_SETTINGS = ["OPENAI_API_KEY", "LLM_API_KEY", "JWT_SECRET", "INTERNAL_SECRET", "DB_PASSWORD", "POSTGRES_PASSWORD"]
+SECRET_SETTINGS = ["LLM_API_KEY", "OPENAI_API_KEY", "JWT_SECRET", "INTERNAL_SECRET", "DB_PASSWORD", "POSTGRES_PASSWORD"]
 CADDY_ROOT = ROOT / "proxy" / "data" / "pki" / "authorities" / "local" / "root.crt"
 
 

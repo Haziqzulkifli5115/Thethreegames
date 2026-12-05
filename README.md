@@ -6,7 +6,9 @@ Three AI games behind one sign-in, played from one web page on your own computer
 - **Fridge Wars**: a cooking show. List your leftovers and allergies; a team of AI chefs cooks, checks and judges a dish.
 - **Quiz Showdown**: a quiz show. You answer the same question as three AI contestants, against the clock.
 
-Each game has its own leaderboard. The games use an OpenAI model. You need your own API key, and a game costs well under a cent (see [What it costs](#what-it-costs)).
+Each game has its own leaderboard. The arcade is **model agnostic**: it works with any model provider you choose (OpenAI, Anthropic, Google Gemini, Mistral, Groq, DeepSeek, xAI, a local Ollama model, and more). You pick the provider and model in settings, never in code. You need your own API key, and a game costs well under a cent (see [What it costs](#what-it-costs)).
+
+See [Choosing a model provider](#choosing-a-model-provider).
 
 ## Play it (Player build)
 
@@ -41,13 +43,16 @@ Open **AI Arcade** from the Start menu or the applications menu. The first time,
 
 | Field | What to put |
 | :-- | :-- |
-| OpenAI API key (required) | Your key from platform.openai.com. Click **Test key**: "The key works" means you are ready |
+| Model provider | Pick yours from the list: `openai`, `anthropic`, `gemini`, `mistral`, `groq`, `deepseek`, `xai` or `ollama` |
+| API key (required, not for Ollama) | Your key from that provider. Click **Test key**: "The key works" means you are ready |
+| Model name | The model's name exactly as your provider writes it |
+| Base URL (optional) | Only for an OpenAI-compatible server or an Ollama on another computer |
 | Model | Leave it as it is (`gpt-6-luna`) unless you know you want another |
 | Email (optional) | Only needed if you want **Forgot password** to work. Gmail, Outlook, Hotmail, Live, Yahoo and iCloud are recognised |
 | Email app password | An *app password* from your email provider's security settings, not your normal password. Click **Test email** to check it |
 | SMTP server | Leave empty for the providers above; otherwise type it, e.g. `smtp.example.com:587` |
 
-Click **Save and start**. Your key and email are saved only on your computer, in your own settings file. They are never sent anywhere except to OpenAI and your mail provider. You can change them later with **Settings...** in the launcher window.
+Click **Save and start**. Your key and email are saved only on your computer, in your own settings file. They are never sent anywhere except to your chosen model provider and your mail provider. You can change them later with **Settings...** in the launcher window.
 
 If you leave the email empty, the sign-in page says "Password reset is off". Everything else works.
 
@@ -80,8 +85,8 @@ Uninstalling keeps your data. To remove it too, delete the data folder:
 | What you see | What to do |
 | :-- | :-- |
 | "Windows protected your PC" | The installer is not code-signed. Click **More info**, then **Run anyway** |
-| Test key says "The key was refused." | The key is wrong, revoked, or has no credit. Make a new key at platform.openai.com and paste it again |
-| Test key says "Could not reach the model service." | Check the internet connection, or a firewall or proxy that blocks `api.openai.com` |
+| Test key says "The key was refused." | The key is wrong, revoked, has no credit, or belongs to a different provider than the one picked. Make a new key with your provider and paste it again |
+| Test key says "Could not reach the model service." | Check the internet connection, or a firewall or proxy that blocks your provider's address. For Ollama, check that Ollama is running |
 | Test email says "The mail account refused the password." | Use an *app password* (Google: Account → Security → App passwords; Microsoft: Security → Advanced security options). Your normal password will not work |
 | Test email says "Unknown mail provider" | Type your provider's SMTP server and port in the SMTP server field, e.g. `smtp.example.com:587` |
 | The launcher says "A game did not start." | Open the `logs` folder inside your data folder (table above). The `<game>.console.log` file shows why. Then quit and open AI Arcade again |
@@ -92,6 +97,29 @@ Uninstalling keeps your data. To remove it too, delete the data folder:
 | A game is slow | Fridge Wars takes about 11 seconds to cook a dish, because four AI agents work on it in turn; the screen lists each step as it happens. If a game takes too long it says "… is taking too long. Please try again." |
 | Forgot password sends nothing | It only works if you added an email in the settings pop-up. For safety the page always says "If that email has an account, a link is on its way", whether or not the email has an account |
 | Another program already uses port 3100 | Nothing to do: the launcher picks a free port by itself. Use the address the launcher shows |
+
+## Choosing a model provider
+
+The arcade is model agnostic. Each game reaches the model through its framework's own provider-neutral layer, so switching provider is a settings change, not a code change:
+
+| Game | Framework | How it reaches any provider |
+| :--- | :--- | :--- |
+| Midnight Mansion | LangChain + LangGraph | `init_chat_model(model, model_provider=...)` |
+| Fridge Wars | CrewAI | `LLM(model="<provider>/<model>")` |
+| Quiz Showdown | Google ADK | `LiteLlm(model="<provider>/<model>")` |
+
+All three read the same four settings (in `.env`, or in the Player build's first-run window):
+
+| Setting | Example | Meaning |
+| :--- | :--- | :--- |
+| `LLM_PROVIDER` | `openai`, `anthropic`, `gemini`, `mistral`, `groq`, `deepseek`, `xai`, `ollama`, `fake` | Which provider. `fake` is the free practice model. Any other LiteLLM provider name also works for the kitchen and quiz |
+| `LLM_MODEL` | the model name from your provider | Exactly as the provider writes it |
+| `LLM_API_KEY` | your key | Not needed for `ollama` or `fake` |
+| `LLM_BASE_URL` | `http://127.0.0.1:11434` | Optional: a self-hosted Ollama or an OpenAI-compatible server |
+
+Also set `PRICE_INPUT_PER_M` and `PRICE_OUTPUT_PER_M` from your provider's pricing page, so logs and the cost report show the right cost. `LLM_REASONING_EFFORT` is sent only to OpenAI reasoning models. The older `OPENAI_*` setting names still work.
+
+**What stays the same whatever the model:** every rule that decides an outcome (who is guilty, allergies, scores, limits, timers) is plain Python, so changing provider can change the wording of replies but never who wins. After changing provider or model, run `python evals/run.py --model real` and re-run the cost report: providers behave and charge differently. Mystery needs that provider's LangChain package installed in its environment (`langchain-openai` is included; for example `pip install langchain-anthropic` or `langchain-google-genai`).
 
 ## What it costs
 
@@ -155,7 +183,7 @@ git clone <this repository> && cd ai-arcade
 | Start everything | `.\scripts\start.ps1` | `sh scripts/start.sh` |
 | Stop | `.\scripts\stop.ps1` | `sh scripts/stop.sh` |
 
-Setup makes `.env` from [.env.example](.env.example) with fresh random secrets (it never overwrites yours). It also makes one virtual environment per service and starts PostgreSQL, Redis and Mailpit in Docker. Put your OpenAI key in `.env`, or leave `LLM_PROVIDER=fake` to play free with the practice model. The page is at http://localhost:3100. Reset emails arrive in Mailpit at http://localhost:8025.
+Setup makes `.env` from [.env.example](.env.example) with fresh random secrets (it never overwrites yours). It also makes one virtual environment per service and starts PostgreSQL, Redis and Mailpit in Docker. Set `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY` in `.env` for any provider, or leave `LLM_PROVIDER=fake` to play free with the practice model. The page is at http://localhost:3100. Reset emails arrive in Mailpit at http://localhost:8025.
 
 **The whole system in Docker, with one command** ([DOCKER.md](DOCKER.md)):
 

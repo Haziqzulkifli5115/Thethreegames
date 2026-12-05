@@ -32,6 +32,21 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 APP_NAME = "AI Arcade"
 DEFAULT_MODEL = "gpt-6-luna"
+DEFAULT_PROVIDER = "openai"
+# Model agnostic: the player picks any of these in the first-run window (or types another LiteLLM provider name).
+PROVIDER_CHOICES = ["openai", "anthropic", "gemini", "mistral", "groq", "deepseek", "xai", "ollama"]
+NO_KEY_PROVIDERS = {"ollama"}
+# Where "Test key" lists the models a key can use (free, and proves the key works).
+KEY_CHECKS = {
+    "openai": ("https://api.openai.com/v1/models", "bearer"),
+    "mistral": ("https://api.mistral.ai/v1/models", "bearer"),
+    "groq": ("https://api.groq.com/openai/v1/models", "bearer"),
+    "deepseek": ("https://api.deepseek.com/models", "bearer"),
+    "xai": ("https://api.x.ai/v1/models", "bearer"),
+    "anthropic": ("https://api.anthropic.com/v1/models", "anthropic"),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/models", "google"),
+    "ollama": ("http://127.0.0.1:11434/api/tags", "none"),
+}
 SERVICES = ("gateway", "mystery", "kitchen", "quiz")
 PREFERRED_PORTS = {"web": 3100, "gateway": 8300, "mystery": 8301, "kitchen": 8302, "quiz": 8303}
 SMTP_GUESS = {
@@ -138,13 +153,26 @@ def smtp_for(email, server=""):
     return SMTP_GUESS.get(email.rsplit("@", 1)[-1].lower(), ("", 587))
 
 
-def test_key(key, base_url=""):
+def test_key(key, base_url="", provider=DEFAULT_PROVIDER):
     """(ok, message). Lists the models the key can use: free, and proves the key works."""
-    url = (base_url.rstrip("/") or "https://api.openai.com/v1") + "/models"
-    request = urllib.request.Request(url, headers={"Authorization": f"Bearer {key.strip()}"})
+    provider = (provider or DEFAULT_PROVIDER).strip().lower()
+    url, style = KEY_CHECKS.get(provider, ("", "bearer"))
+    if base_url:
+        url = base_url.rstrip("/") + ("/api/tags" if provider == "ollama" else "/models")
+    if not url:
+        return True, f"Saved. There is no key test for '{provider}'; the first game move will show if it works."
+    headers = {}
+    if style == "bearer":
+        headers["Authorization"] = f"Bearer {key.strip()}"
+    elif style == "anthropic":
+        headers.update({"x-api-key": key.strip(), "anthropic-version": "2023-06-01"})
+    elif style == "google":
+        headers["x-goog-api-key"] = key.strip()
+    request = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=15) as reply:
-            names = {m.get("id") for m in json.loads(reply.read()).get("data", [])}
+            body = json.loads(reply.read())
+        names = body.get("data") or body.get("models") or []
         return True, f"The key works ({len(names)} models available)."
     except urllib.error.HTTPError as error:
         return False, "The key was refused." if error.code in (401, 403) else f"The model service answered {error.code}."
@@ -236,10 +264,10 @@ def environment(service, where, folder, settings, keys, ports, practice):
                         "SMTP_PASSWORD": settings["email_password"], "MAIL_FROM": mail})
     else:
         env.update({
-            "LLM_PROVIDER": "fake" if practice else "openai",
-            "OPENAI_API_KEY": "" if practice else settings.get("api_key", ""),
-            "OPENAI_MODEL": settings.get("model") or DEFAULT_MODEL,
-            "OPENAI_BASE_URL": settings.get("base_url", ""),
+            "LLM_PROVIDER": "fake" if practice else (settings.get("provider") or DEFAULT_PROVIDER),
+            "LLM_API_KEY": "" if practice else settings.get("api_key", ""),
+            "LLM_MODEL": settings.get("model") or DEFAULT_MODEL,
+            "LLM_BASE_URL": settings.get("base_url", ""),
             "LLM_REASONING_EFFORT": "low",
         })
         if service == "mystery":
@@ -406,39 +434,46 @@ def first_run_dialog(root, settings):
     frame = ttk.Frame(dialog, padding=16)
     frame.grid()
     values = {name: tk.StringVar(value=settings.get(name, default)) for name, default in
-              (("api_key", ""), ("model", DEFAULT_MODEL), ("email", ""), ("email_password", ""), ("smtp_server", ""))}
-    status = tk.StringVar(value="The model key is required. Email is optional: it lets Forgot password send mail.")
+              (("provider", DEFAULT_PROVIDER), ("api_key", ""), ("model", DEFAULT_MODEL), ("base_url", ""),
+               ("email", ""), ("email_password", ""), ("smtp_server", ""))}
+    status = tk.StringVar(value="Pick any model provider. The key is required (not for Ollama). Email is optional: it lets Forgot password send mail.")
 
     def row(r, label, name, secret=False, width=44):
         ttk.Label(frame, text=label).grid(row=r, column=0, sticky="w", pady=3)
         ttk.Entry(frame, textvariable=values[name], width=width, show="•" if secret else "").grid(row=r, column=1, sticky="we", pady=3)
 
     ttk.Label(frame, text="Welcome to the AI Arcade", font=("TkDefaultFont", 13, "bold")).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 8))
-    row(1, "OpenAI API key (required)", "api_key", secret=True)
+    ttk.Label(frame, text="Model provider").grid(row=1, column=0, sticky="w", pady=3)
+    ttk.Combobox(frame, textvariable=values["provider"], values=PROVIDER_CHOICES, width=42).grid(row=1, column=1, sticky="we", pady=3)
+    row(2, "API key", "api_key", secret=True)
     key_button = ttk.Button(frame, text="Test key")
-    key_button.grid(row=1, column=2, padx=(8, 0))
-    row(2, "Model", "model")
-    ttk.Separator(frame).grid(row=3, column=0, columnspan=3, sticky="we", pady=8)
-    row(4, "Email (optional)", "email")
-    row(5, "Email app password", "email_password", secret=True)
-    row(6, "SMTP server (if not guessed)", "smtp_server")
+    key_button.grid(row=2, column=2, padx=(8, 0))
+    row(3, "Model name", "model")
+    row(4, "Base URL (optional)", "base_url")
+    ttk.Separator(frame).grid(row=5, column=0, columnspan=3, sticky="we", pady=8)
+    row(6, "Email (optional)", "email")
+    row(7, "Email app password", "email_password", secret=True)
+    row(8, "SMTP server (if not guessed)", "smtp_server")
     mail_button = ttk.Button(frame, text="Test email")
-    mail_button.grid(row=5, column=2, padx=(8, 0))
-    ttk.Label(frame, text="Saved only on this computer, in your own settings file.", foreground="#666").grid(row=7, column=0, columnspan=3, sticky="w", pady=(8, 0))
-    ttk.Label(frame, textvariable=status, wraplength=520, foreground="#333").grid(row=8, column=0, columnspan=3, sticky="w", pady=8)
+    mail_button.grid(row=7, column=2, padx=(8, 0))
+    ttk.Label(frame, text="Saved only on this computer, in your own settings file.", foreground="#666").grid(row=9, column=0, columnspan=3, sticky="w", pady=(8, 0))
+    ttk.Label(frame, textvariable=status, wraplength=520, foreground="#333").grid(row=10, column=0, columnspan=3, sticky="w", pady=8)
     buttons = ttk.Frame(frame)
-    buttons.grid(row=9, column=0, columnspan=3, sticky="e")
+    buttons.grid(row=11, column=0, columnspan=3, sticky="e")
+
+    def needs_key():
+        return values["provider"].get().strip().lower() not in NO_KEY_PROVIDERS
 
     def in_background(work, done):
         threading.Thread(target=lambda: (lambda r: root.after(0, done, r))(work()), daemon=True).start()
 
     def check_key():
-        if not values["api_key"].get().strip():
-            status.set("Type your OpenAI API key first.")
+        if needs_key() and not values["api_key"].get().strip():
+            status.set("Type your API key first.")
             return
         status.set("Testing the key...")
         key_button.state(["disabled"])
-        in_background(lambda: test_key(values["api_key"].get(), settings.get("base_url", "")),
+        in_background(lambda: test_key(values["api_key"].get(), values["base_url"].get().strip(), values["provider"].get()),
                       lambda r: (status.set(("✓ " if r[0] else "✗ ") + r[1]), key_button.state(["!disabled"])))
 
     def check_mail():
@@ -450,8 +485,11 @@ def first_run_dialog(root, settings):
                       lambda r: status.set(("✓ " if r[0] else "✗ ") + r[1]))
 
     def save():
-        if not values["api_key"].get().strip():
-            status.set("The model key is required.")
+        if needs_key() and not values["api_key"].get().strip():
+            status.set("The API key is required for this provider.")
+            return
+        if not values["model"].get().strip():
+            status.set("Type the model name from your provider.")
             return
         result.update({name: var.get().strip() for name, var in values.items()})
         if not result["email"]:
@@ -475,7 +513,7 @@ def run_window(folder, practice):
     root.title(APP_NAME)
     root.resizable(False, False)
     settings = load_settings(folder)
-    if not practice and not settings.get("api_key"):
+    if not practice and not settings.get("api_key") and (settings.get("provider") or DEFAULT_PROVIDER) not in NO_KEY_PROVIDERS:
         root.withdraw()
         settings = first_run_dialog(root, settings)
         if settings is None:
@@ -598,7 +636,7 @@ def smoke(url):
 
 def run_headless(folder, practice, check, open_browser):
     settings = load_settings(folder)
-    if not practice and not settings.get("api_key"):
+    if not practice and not settings.get("api_key") and (settings.get("provider") or DEFAULT_PROVIDER) not in NO_KEY_PROVIDERS:
         print("No model key yet: start the launcher with its window once, or use --practice.", file=sys.stderr)
         return 2
     arcade = Arcade(folder, settings, practice, on_change=lambda n, s: print(f"{n}: {s}", flush=True))

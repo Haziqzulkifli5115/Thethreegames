@@ -1,6 +1,6 @@
 import time
 
-from arcade import is_fake, llm_settings
+from arcade import export_provider_key, is_fake, llm_settings, model_id, uses_reasoning_effort
 from fake_model import fake_reply, fake_usage
 from recorder import record
 
@@ -13,27 +13,24 @@ def ask(game, step, instructions, text, retries=1, timeout=30):
         record(game, step, started, input_tokens, output_tokens, "fake")
         return reply
 
-    from openai import OpenAI
+    import litellm
 
-    settings = llm_settings()
-    client = OpenAI(
-        api_key=settings["LLM_API_KEY"],
-        base_url=settings["LLM_BASE_URL"] or None,
-        timeout=timeout,
-        max_retries=0,
-    )
+    settings = export_provider_key()
+    options = {"model": model_id(), "timeout": timeout, "drop_params": True,
+               "messages": [{"role": "system", "content": instructions}, {"role": "user", "content": text}]}
+    if settings["LLM_API_KEY"]:
+        options["api_key"] = settings["LLM_API_KEY"]
+    if settings["LLM_BASE_URL"]:
+        options["api_base"] = settings["LLM_BASE_URL"]
+    if uses_reasoning_effort():
+        options["reasoning_effort"] = settings["LLM_REASONING_EFFORT"]
     last_error = None
     for attempt in range(retries + 1):
         try:
-            response = client.responses.create(
-                model=settings["LLM_MODEL"],
-                instructions=instructions,
-                input=text,
-                reasoning={"effort": settings["LLM_REASONING_EFFORT"]},
-            )
+            response = litellm.completion(**options)
             usage = response.usage
-            record(game, step, started, usage.input_tokens, usage.output_tokens, settings["LLM_MODEL"], "ok", attempt)
-            return response.output_text
+            record(game, step, started, usage.prompt_tokens, usage.completion_tokens, settings["LLM_MODEL"], "ok", attempt)
+            return response.choices[0].message.content
         except Exception as error:
             last_error = error
     record(game, step, started, 0, 0, settings["LLM_MODEL"], "error", retries)

@@ -15,7 +15,7 @@ def main():
     print("Key:     ", "set" if setting("LLM_API_KEY", "") else "missing")
 
     if real and is_fake():
-        print("\nAdd OPENAI_API_KEY to .env (and remove LLM_PROVIDER=fake) to test the real model.")
+        print("\nSet LLM_PROVIDER, LLM_MODEL and LLM_API_KEY in .env (not LLM_PROVIDER=fake) to test the real model.")
         return 1
 
     games = ["mystery"] if real else ["mystery", "kitchen", "quiz"]

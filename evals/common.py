@@ -49,7 +49,7 @@ def setup(game):
     if args.model == "real":
         from arcade import provider
         if provider() == "fake":
-            sys.exit("--model real needs OPENAI_API_KEY in .env (and LLM_PROVIDER not set to fake).")
+            sys.exit("--model real needs LLM_PROVIDER, LLM_MODEL and LLM_API_KEY in .env (and LLM_PROVIDER not set to fake).")
     return args
 
 

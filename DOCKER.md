@@ -13,9 +13,9 @@ The first build takes about 9 minutes. Later starts take under a minute.
 
 | `.env` | Games use |
 |---|---|
-| no `.env`, or `OPENAI_API_KEY` empty | the free practice model |
+| no `.env`, or `LLM_API_KEY` empty | the free practice model |
 | `LLM_PROVIDER=fake` | the free practice model, even if a key is set |
-| `OPENAI_API_KEY` and `OPENAI_MODEL` set | the real model (costs money) |
+| `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY` set | the real model of any provider (costs money) |
 
 Only the settings named in `docker-compose.yml` reach the containers. The `.env` file itself is never copied into an image (`.dockerignore`).
 

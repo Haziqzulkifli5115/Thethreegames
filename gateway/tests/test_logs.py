@@ -88,8 +88,8 @@ def test_scrubbing_rules():
 
 
 def test_model_call_trace_becomes_a_log_line(monkeypatch, lines):
-    monkeypatch.setenv("OPENAI_PRICE_INPUT_PER_M", "0.15")
-    monkeypatch.setenv("OPENAI_PRICE_OUTPUT_PER_M", "0.60")
+    monkeypatch.setenv("PRICE_INPUT_PER_M", "0.15")
+    monkeypatch.setenv("PRICE_OUTPUT_PER_M", "0.60")
     logs.from_trace({"service": "quiz", "kind": "model_call", "trace_id": "f" * 32 + ":r2", "request_id": "req_1234abcd",
                      "player": "TQ-AB12CD34", "step": "contestant_answer", "model": "gpt-x", "input_tokens": 412,
                      "output_tokens": 96, "latency_s": 1.83, "outcome": "ok"})
@@ -130,7 +130,7 @@ def test_tokens_a_game_reports_count_against_the_daily_budget(client, fake_servi
 
 
 def test_practice_model_calls_cost_nothing(monkeypatch, lines):
-    monkeypatch.setenv("OPENAI_PRICE_INPUT_PER_M", "0.15")
+    monkeypatch.setenv("PRICE_INPUT_PER_M", "0.15")
     logs.from_trace({"service": "quiz", "kind": "model_call", "model": "fake", "step": "write_question",
                      "input_tokens": 100, "output_tokens": 50, "latency_s": 0.01, "outcome": "ok"})
     assert lines()[-1]["cost_usd"] == 0

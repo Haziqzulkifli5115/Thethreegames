@@ -18,12 +18,13 @@ def test_real_provider_needs_a_key(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "openai")
     monkeypatch.setenv("OPENAI_API_KEY", "")
     monkeypatch.setenv("LLM_API_KEY", "")
-    with pytest.raises(RuntimeError, match="OPENAI_API_KEY"):
+    with pytest.raises(RuntimeError, match="LLM_API_KEY"):
         llm_settings()
 
 
-def test_openai_names_from_env_are_used(monkeypatch):
-    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+def test_older_openai_names_still_work(monkeypatch):
+    for name in ("LLM_PROVIDER", "LLM_MODEL", "LLM_API_KEY", "PRICE_INPUT_PER_M", "PRICE_OUTPUT_PER_M"):
+        monkeypatch.setenv(name, "")
     monkeypatch.setenv("OPENAI_MODEL", "gpt-test")
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-123")
     monkeypatch.setenv("OPENAI_PRICE_INPUT_PER_M", "0.10")

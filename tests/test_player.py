@@ -96,12 +96,15 @@ def test_service_environment(tmp_path):
     assert gateway["DATABASE_URL"].startswith("sqlite:///") and gateway["REDIS_URL"] == "memory://"
     assert gateway["SMTP_HOST"] == "smtp.gmail.com" and gateway["SMTP_USER"] == "me@gmail.com"
     assert gateway["SITE_URL"] == "http://127.0.0.1:3100" and gateway["ARCADE_NO_DOTENV"] == "1"
-    assert "OPENAI_API_KEY" not in gateway  # the gateway never needs the model key
+    assert "LLM_API_KEY" not in gateway  # the gateway never needs the model key
     _, game = launcher.environment("quiz", where, tmp_path, settings, keys, ports, practice=False)
-    assert game["OPENAI_API_KEY"] == "sk-player" and game["LLM_PROVIDER"] == "openai" and game["OPENAI_MODEL"] == "m1"
+    assert game["LLM_API_KEY"] == "sk-player" and game["LLM_PROVIDER"] == "openai" and game["LLM_MODEL"] == "m1"
     assert "JWT_SECRET" not in game and "SMTP_PASSWORD" not in game
     _, practice = launcher.environment("quiz", where, tmp_path, settings, keys, ports, practice=True)
-    assert practice["LLM_PROVIDER"] == "fake" and practice["OPENAI_API_KEY"] == ""
+    assert practice["LLM_PROVIDER"] == "fake" and practice["LLM_API_KEY"] == ""
+    other = {**settings, "provider": "anthropic", "model": "claude-test", "api_key": "sk-ant-x"}
+    _, chosen = launcher.environment("kitchen", where, tmp_path, other, keys, ports, practice=False)
+    assert chosen["LLM_PROVIDER"] == "anthropic" and chosen["LLM_MODEL"] == "claude-test" and chosen["LLM_API_KEY"] == "sk-ant-x"
     _, no_mail = launcher.environment("gateway", where, tmp_path, {"api_key": "k"}, keys, ports, practice=False)
     assert "SMTP_HOST" not in no_mail  # then the login page says "Password reset is off"
 
@@ -155,7 +158,7 @@ def test_developer_setup_makes_env_with_fresh_secrets_and_never_overwrites(tmp_p
     values = dict(line.split("=", 1) for line in first.splitlines() if "=" in line and not line.startswith("#"))
     assert values["DB_PORT"] == "55432" and values["REDIS_URL"].startswith("redis://localhost")
     assert len(values["JWT_SECRET"]) >= 32 and values["JWT_SECRET"] != values["INTERNAL_SECRET"]
-    assert values["OPENAI_API_KEY"] == ""  # the developer adds their own key
+    assert values["LLM_API_KEY"] == ""  # the developer adds their own key
     (tmp_path / ".env").write_text("MINE=1\n")
     dev.make_env()
     assert (tmp_path / ".env").read_text() == "MINE=1\n"

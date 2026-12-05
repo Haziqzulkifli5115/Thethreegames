@@ -3,7 +3,7 @@ import time
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
-from arcade import is_fake, llm_settings
+from arcade import export_provider_key, is_fake, langchain_provider, llm_settings, uses_reasoning_effort
 from fake_model import fake_reply, fake_usage
 from recorder import record
 from tracing import span
@@ -24,21 +24,18 @@ def model_name():
 def get_llm(step):
     if is_fake():
         return GenericFakeChatModel(messages=iter([AIMessage(content=fake_reply(GAME, step))]))
-    from langchain_openai import ChatOpenAI
+    from langchain.chat_models import init_chat_model
 
-    settings = llm_settings()
-    options = {
-        "model": settings["LLM_MODEL"],
-        "api_key": settings["LLM_API_KEY"],
-        "timeout": TIMEOUT_SECONDS,
-        "max_retries": MAX_RETRIES,
-        "stream_usage": True,
-    }
+    settings = export_provider_key()
+    chosen = langchain_provider()
+    options = {"model": settings["LLM_MODEL"], "model_provider": chosen, "timeout": TIMEOUT_SECONDS, "max_retries": MAX_RETRIES}
+    if chosen in ("openai", "anthropic"):
+        options["stream_usage"] = True
     if settings["LLM_BASE_URL"]:
         options["base_url"] = settings["LLM_BASE_URL"]
-    if settings["LLM_REASONING_EFFORT"]:
+    if uses_reasoning_effort():
         options["reasoning_effort"] = settings["LLM_REASONING_EFFORT"]
-    return ChatOpenAI(**options)
+    return init_chat_model(**options)
 
 
 def text_of(content):
