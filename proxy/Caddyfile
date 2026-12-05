@@ -1,0 +1,29 @@
+# AI Arcade HTTPS front door. Pinned to Caddy 2.11.9 (see SECURITY.md for why).
+#
+# Only `reverse_proxy` is used: no file_server, rewrite, file matcher, php_fastcgi or
+# templates, so the 2026 advisories against those features do not apply to us.
+# Caddy redirects http:// to https:// on its own for the site below.
+{
+	# No admin API: nothing on this machine needs to change the config while it runs.
+	admin off
+	# Never touch the system trust store by itself. Run `caddy trust` yourself if you want the browser to trust it.
+	skip_install_trust
+	# Keep certificates and the local CA in a folder we choose, never a ./caddy fallback
+	# (the 2.11.8 private-key exposure came from that fallback plus file_server).
+	storage file_system {$CADDY_DATA:./proxy/data}
+}
+
+{$SITE_HOST:localhost} {
+	# Local certificate from Caddy's own CA. Run `caddy trust` once so the browser accepts it.
+	tls internal
+
+	reverse_proxy {$WEB_UPSTREAM:127.0.0.1:3100} {
+		# Tell Nuxt the original request was HTTPS.
+		header_up X-Forwarded-Proto https
+		# HSTS: browsers remember to use HTTPS only. Sent only on HTTPS responses.
+		header_down Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		# Do not advertise what the backend runs.
+		header_down -X-Powered-By
+		header_down -Server
+	}
+}

@@ -1,0 +1,91 @@
+{
+  "title": "Midnight at Shirayuki Manor",
+  "intro": "A blizzard has cut off Shirayuki Manor, a Western-style house high in the mountains of Nagano. The phone line is down and the road will not open until morning. At 00:10 the owner, retired antiques dealer Genzo Takamine, is found dead in his study. The door was locked from the inside and the key lay on his desk. Five guests and staff are snowed in with you. One of them is lying.",
+  "victim": {"name": "Genzo Takamine", "role": "Retired antiques dealer, 68, owner of the manor", "found": "His study, 00:10, by the housekeeper"},
+  "suspects": [
+    {
+      "id": "s1",
+      "name": "Reiko Takamine",
+      "role": "The victim's niece and heir",
+      "voice": "Polite, cool and formal, rarely shows emotion",
+      "alibi": "Reading alone in the drawing room from 23:30 until the body was found",
+      "knows": ["Her uncle planned to change his will as soon as the lawyer could reach the manor after the snow"],
+      "hides": ["She owes twenty million yen from a failed gallery", "She searched her uncle's desk at 22:00 looking for the will"]
+    },
+    {
+      "id": "s2",
+      "name": "Kenji Mori",
+      "role": "The victim's private secretary",
+      "voice": "Precise and nervous, keeps adjusting his glasses and apologising",
+      "alibi": "Typing letters in his room all evening",
+      "knows": ["At 21:00 Takamine asked him to fetch his late son Shun's old music manuscripts from the storeroom", "He took a folder of manuscripts to the study at 21:30"],
+      "hides": ["He has been skimming money from antique sales for two years"]
+    },
+    {
+      "id": "s3",
+      "name": "Haruka Sato",
+      "role": "Housekeeper for twenty years",
+      "voice": "Warm, old-fashioned and protective of the family",
+      "alibi": "In the kitchen after taking tea to the study at 23:30",
+      "knows": ["At 23:30 Takamine said he was expecting a guest at 23:45 to settle 'the matter of the manuscript'", "The study window has an old latch that only needs a light push to drop shut"],
+      "hides": ["She read the draft of the new will, which leaves most of the estate to a music scholarship in Shun's name"]
+    },
+    {
+      "id": "s4",
+      "name": "Daisuke Ono",
+      "role": "A rival antiques dealer and old acquaintance",
+      "voice": "Loud and joking, drops Kansai dialect phrases, laughs at his own jokes",
+      "alibi": "Drinking whisky alone in the billiard room",
+      "knows": ["Around 23:45, on his way to the toilet, he heard a balcony door creak in the guest wing"],
+      "hides": ["Last year he sold Takamine a fake Edo-period tea bowl, and Takamine had found out"]
+    },
+    {
+      "id": "s5",
+      "name": "Yuto Kanzaki",
+      "role": "A young prize-winning pianist and composer, invited for the evening",
+      "voice": "Soft-spoken, very polite, artistic, avoids eye contact",
+      "alibi": "Playing Chopin in the music room from 23:40 to 23:55, and everyone heard him",
+      "knows": ["At dinner Takamine praised his prize-winning piece 'Snow Requiem', but in a strange, cold tone"],
+      "hides": ["'Snow Requiem' was copied from an unpublished manuscript by Takamine's late son Shun, which he found in a second-hand shop years ago", "He was not at the piano at 23:40"]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "r1",
+      "name": "The study",
+      "clues": [
+        {"id": "c1", "text": "A bronze crane statuette stands back on the shelf, its base freshly wiped, but dried blood is caught in the grooves of its feathers."},
+        {"id": "c2", "text": "In the fireplace: a half-burnt music manuscript titled 'Snow Requiem', signed 'Shun Takamine' and dated twelve years ago."}
+      ]
+    },
+    {
+      "id": "r2",
+      "name": "The music room",
+      "clues": [
+        {"id": "c3", "text": "A small cassette recorder is hidden inside the piano bench, its tape rewound. It plays the Chopin nocturne everyone heard from 23:40 to 23:55, ending with a click."},
+        {"id": "c4", "text": "In the same bench: a spool of fishing line with a short length freshly cut off, and the stub of a white candle."}
+      ]
+    },
+    {
+      "id": "r3",
+      "name": "The guest wing balcony",
+      "clues": [
+        {"id": "c5", "text": "The balcony runs from the guest rooms to the study window. Snow has been brushed off the rail in one stretch. Outside the study window the latch lever has a fresh scratch and a smear of white wax, and a fine-knit black glove lies behind a planter."}
+      ]
+    },
+    {
+      "id": "r4",
+      "name": "The kitchen",
+      "clues": [
+        {"id": "c6", "text": "The housekeeper's tea log, in her handwriting: '23:30 tea to the study. Master expecting a guest at 23:45 about the manuscript.'"}
+      ]
+    }
+  ],
+  "weapons": [
+    {"id": "w1", "name": "Bronze crane statuette"},
+    {"id": "w2", "name": "Fireplace poker"},
+    {"id": "w3", "name": "Letter opener"},
+    {"id": "w4", "name": "Crystal ashtray"},
+    {"id": "w5", "name": "Silk curtain cord"}
+  ]
+}

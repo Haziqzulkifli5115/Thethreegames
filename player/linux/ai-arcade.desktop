@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AI Arcade
+Comment=Three AI games behind one sign-in
+Exec="@APP@/python/bin/python3" "@APP@/code/player/launcher.py"
+Path=@APP@
+Terminal=false
+Categories=Game;

@@ -1,0 +1,22 @@
+# Never send secrets, local data or build output into an image.
+.env
+.env.*
+!.env.example
+.git
+**/__pycache__
+**/.pytest_cache
+**/*.pyc
+**/node_modules
+web/.nuxt
+web/.output
+**/var
+var
+**/tests
+*.db
+*.sqlite*
+*.log
+proxy
+reports
+evals
+scripts
+docs

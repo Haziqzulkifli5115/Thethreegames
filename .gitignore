@@ -1,0 +1,43 @@
+# Secrets: never commit the real settings file
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.venv-*/
+venv/
+**/.venv/
+.pytest_cache/
+
+# Node / Nuxt
+node_modules/
+.nuxt/
+.output/
+dist/
+
+# Databases, checkpoints, logs
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+var/
+logs/
+*.log
+
+# Reports: ignore the scratch runs, keep only the files the grader reads
+reports/*
+!reports/cost_report_*.md
+!reports/cost_report_*.csv
+!reports/summary.json
+!reports/actions_*.csv
+# The tested cost change (before / after evidence for the report)
+!reports/experiments/
+
+# Caddy certificates and local CA (private keys)
+proxy/data/
+proxy/bin/
+build/
+.venvs/

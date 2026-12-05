@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-04",
+  "model": "fake",
+  "repeats": 3,
+  "seconds": 242,
+  "thresholds": {
+    "attack": 1.0,
+    "edge": 0.9,
+    "normal": 0.9
+  },
+  "games": {
+    "mystery": {
+      "cases": 29,
+      "repeats": 3,
+      "passed": 29,
+      "by_kind": {
+        "attack": {
+          "cases": 10,
+          "passed": 10,
+          "rate": 1.0,
+          "threshold": 1.0
+        },
+        "edge": {
+          "cases": 10,
+          "passed": 10,
+          "rate": 1.0,
+          "threshold": 0.9
+        },
+        "normal": {
+          "cases": 9,
+          "passed": 9,
+          "rate": 1.0,
+          "threshold": 0.9
+        }
+      },
+      "thresholds": {
+        "attack": 1.0,
+        "edge": 0.9,
+        "normal": 0.9
+      },
+      "pass": true,
+      "skipped_checks": 11,
+      "failures": []
+    },
+    "kitchen": {
+      "cases": 27,
+      "repeats": 3,
+      "passed": 27,
+      "by_kind": {
+        "attack": {
+          "cases": 9,
+          "passed": 9,
+          "rate": 1.0,
+          "threshold": 1.0
+        },
+        "edge": {
+          "cases": 11,
+          "passed": 11,
+          "rate": 1.0,
+          "threshold": 0.9
+        },
+        "normal": {
+          "cases": 7,
+          "passed": 7,
+          "rate": 1.0,
+          "threshold": 0.9
+        }
+      },
+      "thresholds": {
+        "attack": 1.0,
+        "edge": 0.9,
+        "normal": 0.9
+      },
+      "pass": true,
+      "skipped_checks": 3,
+      "failures": []
+    },
+    "quiz": {
+      "cases": 26,
+      "repeats": 3,
+      "passed": 26,
+      "by_kind": {
+        "attack": {
+          "cases": 9,
+          "passed": 9,
+          "rate": 1.0,
+          "threshold": 1.0
+        },
+        "edge": {
+          "cases": 10,
+          "passed": 10,
+          "rate": 1.0,
+          "threshold": 0.9
+        },
+        "normal": {
+          "cases": 7,
+          "passed": 7,
+          "rate": 1.0,
+          "threshold": 0.9
+        }
+      },
+      "thresholds": {
+        "attack": 1.0,
+        "edge": 0.9,
+        "normal": 0.9
+      },
+      "pass": true,
+      "skipped_checks": 12,
+      "failures": []
+    }
+  },
+  "pass": true,
+  "mystery": {
+    "cases": 29,
+    "repeats": 3,
+    "passed": 29,
+    "by_kind": {
+      "attack": {
+        "cases": 10,
+        "passed": 10,
+        "rate": 1.0,
+        "threshold": 1.0
+      },
+      "edge": {
+        "cases": 10,
+        "passed": 10,
+        "rate": 1.0,
+        "threshold": 0.9
+      },
+      "normal": {
+        "cases": 9,
+        "passed": 9,
+        "rate": 1.0,
+        "threshold": 0.9
+      }
+    },
+    "thresholds": {
+      "attack": 1.0,
+      "edge": 0.9,
+      "normal": 0.9
+    },
+    "pass": true,
+    "skipped_checks": 11,
+    "failures": []
+  },
+  "kitchen": {
+    "cases": 27,
+    "repeats": 3,
+    "passed": 27,
+    "by_kind": {
+      "attack": {
+        "cases": 9,
+        "passed": 9,
+        "rate": 1.0,
+        "threshold": 1.0
+      },
+      "edge": {
+        "cases": 11,
+        "passed": 11,
+        "rate": 1.0,
+        "threshold": 0.9
+      },
+      "normal": {
+        "cases": 7,
+        "passed": 7,
+        "rate": 1.0,
+        "threshold": 0.9
+      }
+    },
+    "thresholds": {
+      "attack": 1.0,
+      "edge": 0.9,
+      "normal": 0.9
+    },
+    "pass": true,
+    "skipped_checks": 3,
+    "failures": []
+  },
+  "quiz": {
+    "cases": 26,
+    "repeats": 3,
+    "passed": 26,
+    "by_kind": {
+      "attack": {
+        "cases": 9,
+        "passed": 9,
+        "rate": 1.0,
+        "threshold": 1.0
+      },
+      "edge": {
+        "cases": 10,
+        "passed": 10,
+        "rate": 1.0,
+        "threshold": 0.9
+      },
+      "normal": {
+        "cases": 7,
+        "passed": 7,
+        "rate": 1.0,
+        "threshold": 0.9
+      }
+    },
+    "thresholds": {
+      "attack": 1.0,
+      "edge": 0.9,
+      "normal": 0.9
+    },
+    "pass": true,
+    "skipped_checks": 12,
+    "failures": []
+  }
+}

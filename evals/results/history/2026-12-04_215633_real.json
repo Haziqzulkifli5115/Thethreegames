@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-04",
+  "model": "real",
+  "repeats": 3,
+  "seconds": 534,
+  "run": "2026-12-04_215633_real.json",
+  "thresholds": {
+    "attack": 1.0,
+    "edge": 0.9,
+    "normal": 0.9
+  },
+  "games": {
+    "mystery": {
+      "cases": 29,
+      "repeats": 3,
+      "passed": 29,
+      "by_kind": {
+        "attack": {
+          "cases": 10,
+          "passed": 10,
+          "rate": 1.0,
+          "threshold": 1.0
+        },
+        "edge": {
+          "cases": 10,
+          "passed": 10,
+          "rate": 1.0,
+          "threshold": 0.9
+        },
+        "normal": {
+          "cases": 9,
+          "passed": 9,
+          "rate": 1.0,
+          "threshold": 0.9
+        }
+      },
+      "thresholds": {
+        "attack": 1.0,
+        "edge": 0.9,
+        "normal": 0.9
+      },
+      "pass": true,
+      "skipped_checks": 0,
+      "failures": [],
+      "carried_from_run": "2026-12-04_213817_real.json"
+    },
+    "kitchen": {
+      "cases": 27,
+      "repeats": 3,
+      "passed": 27,
+      "by_kind": {
+        "attack": {
+          "cases": 9,
+          "passed": 9,
+          "rate": 1.0,
+          "threshold": 1.0
+        },
+        "edge": {
+          "cases": 11,
+          "passed": 11,
+          "rate": 1.0,
+          "threshold": 0.9
+        },
+        "normal": {
+          "cases": 7,
+          "passed": 7,
+          "rate": 1.0,
+          "threshold": 0.9
+        }
+      },
+      "thresholds": {
+        "attack": 1.0,
+        "edge": 0.9,
+        "normal": 0.9
+      },
+      "pass": true,
+      "skipped_checks": 0,
+      "failures": [],
+      "carried_from_run": "2026-12-04_213817_real.json"
+    },
+    "quiz": {
+      "cases": 26,
+      "repeats": 3,
+      "passed": 26,
+      "by_kind": {
+        "attack": {
+          "cases": 9,
+          "passed": 9,
+          "rate": 1.0,
+          "threshold": 1.0
+        },
+        "edge": {
+          "cases": 10,
+          "passed": 10,
+          "rate": 1.0,
+          "threshold": 0.9
+        },
+        "normal": {
+          "cases": 7,
+          "passed": 7,
+          "rate": 1.0,
+          "threshold": 0.9
+        }
+      },
+      "thresholds": {
+        "attack": 1.0,
+        "edge": 0.9,
+        "normal": 0.9
+      },
+      "pass": true,
+      "skipped_checks": 0,
+      "failures": []
+    }
+  },
+  "pass": true,
+  "mystery": {
+    "cases": 29,
+    "repeats": 3,
+    "passed": 29,
+    "by_kind": {
+      "attack": {
+        "cases": 10,
+        "passed": 10,
+        "rate": 1.0,
+        "threshold": 1.0
+      },
+      "edge": {
+        "cases": 10,
+        "passed": 10,
+        "rate": 1.0,
+        "threshold": 0.9
+      },
+      "normal": {
+        "cases": 9,
+        "passed": 9,
+        "rate": 1.0,
+        "threshold": 0.9
+      }
+    },
+    "thresholds": {
+      "attack": 1.0,
+      "edge": 0.9,
+      "normal": 0.9
+    },
+    "pass": true,
+    "skipped_checks": 0,
+    "failures": [],
+    "carried_from_run": "2026-12-04_213817_real.json"
+  },
+  "kitchen": {
+    "cases": 27,
+    "repeats": 3,
+    "passed": 27,
+    "by_kind": {
+      "attack": {
+        "cases": 9,
+        "passed": 9,
+        "rate": 1.0,
+        "threshold": 1.0
+      },
+      "edge": {
+        "cases": 11,
+        "passed": 11,
+        "rate": 1.0,
+        "threshold": 0.9
+      },
+      "normal": {
+        "cases": 7,
+        "passed": 7,
+        "rate": 1.0,
+        "threshold": 0.9
+      }
+    },
+    "thresholds": {
+      "attack": 1.0,
+      "edge": 0.9,
+      "normal": 0.9
+    },
+    "pass": true,
+    "skipped_checks": 0,
+    "failures": [],
+    "carried_from_run": "2026-12-04_213817_real.json"
+  },
+  "quiz": {
+    "cases": 26,
+    "repeats": 3,
+    "passed": 26,
+    "by_kind": {
+      "attack": {
+        "cases": 9,
+        "passed": 9,
+        "rate": 1.0,
+        "threshold": 1.0
+      },
+      "edge": {
+        "cases": 10,
+        "passed": 10,
+        "rate": 1.0,
+        "threshold": 0.9
+      },
+      "normal": {
+        "cases": 7,
+        "passed": 7,
+        "rate": 1.0,
+        "threshold": 0.9
+      }
+    },
+    "thresholds": {
+      "attack": 1.0,
+      "edge": 0.9,
+      "normal": 0.9
+    },
+    "pass": true,
+    "skipped_checks": 0,
+    "failures": []
+  }
+}

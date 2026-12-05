@@ -1,0 +1,14 @@
+# Run the Docker stack beside the local dev servers, on other ports:
+#   docker compose -p arcadetest -f docker-compose.yml -f docker/compose.alt-ports.yml up -d
+# Page: http://localhost:13100   Mail: http://localhost:18025   Games: 18301-18303
+services:
+  postgres: {ports: !reset []}
+  redis: {ports: !reset []}
+  mailpit: {ports: !override ["127.0.0.1:18025:8025", "127.0.0.1:11025:1025"]}
+  mystery: {ports: !override ["127.0.0.1:18301:8301"]}
+  kitchen: {ports: !override ["127.0.0.1:18302:8302"]}
+  quiz: {ports: !override ["127.0.0.1:18303:8303"]}
+  web: {ports: !override ["127.0.0.1:13100:3100"]}
+  gateway:
+    environment:
+      SITE_URL: http://localhost:13100

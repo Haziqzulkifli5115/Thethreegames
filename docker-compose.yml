@@ -1,0 +1,226 @@
+# The whole AI Arcade with one command:   docker compose up --build
+# Open http://localhost:3100. Mail (password resets) arrives at http://localhost:8025.
+#
+# With no .env, or OPENAI_API_KEY empty, or LLM_PROVIDER=fake, the games use the free practice model.
+# Settings come from .env through ${...} below; nothing else from .env enters a container.
+# Secrets (JWT, gateway-to-game, database) are created once, at random, in the private
+# "secrets" volume, unless .env sets JWT_SECRET / INTERNAL_SECRET / DB_PASSWORD the first time.
+# To start again from nothing: docker compose down -v
+#
+# Only the page (3100) and the developer tools below are published, and only on 127.0.0.1.
+# No privileged containers, no host networking, no Docker socket, no folders mounted from outside.
+
+x-hardened: &hardened
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  restart: unless-stopped
+  # Structured JSON logs go to stdout; Docker keeps at most 5 x 10 MB per container, then rotates.
+  logging: {driver: json-file, options: {max-size: "10m", max-file: "5"}}
+
+x-secrets-mount: &secrets-mount secrets:/run/arcade-secrets:ro
+
+x-model: &model
+  LLM_PROVIDER: ${LLM_PROVIDER:-}
+  OPENAI_MODEL: ${OPENAI_MODEL:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+  LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-low}
+  OPENAI_PRICE_INPUT_PER_M: ${OPENAI_PRICE_INPUT_PER_M:-0}
+  OPENAI_PRICE_OUTPUT_PER_M: ${OPENAI_PRICE_OUTPUT_PER_M:-0}
+  INTERNAL_SECRET_FILE: /run/arcade-secrets/internal_secret
+  TRACE_DIR: /data/traces
+  LOG_DIR: /data/logs
+  LOG_DAYS: ${LOG_DAYS:-7}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+# Generous on purpose: each check starts a Python process, which is slow on a busy machine.
+x-game-health: &game-health
+  interval: 10s
+  timeout: 10s
+  retries: 12
+  start_period: 60s
+  start_interval: 3s
+
+services:
+  secrets:
+    # One-shot: writes random secrets the first time, then exits. Runs as root only to own the volume.
+    build: {context: ., dockerfile: docker/service.Dockerfile, args: {SERVICE: gateway}}
+    image: ai-arcade/gateway
+    user: "0"
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+    command:
+      - python
+      - -c
+      - |
+        import os, secrets, pathlib
+        folder = pathlib.Path("/run/arcade-secrets")
+        for name, env in (("jwt_secret", "JWT_SECRET"), ("internal_secret", "INTERNAL_SECRET"), ("db_password", "DB_PASSWORD")):
+            path = folder / name
+            if not path.exists():
+                path.write_text(os.environ.get(env) or secrets.token_urlsafe(32))
+                path.chmod(0o444)
+        print("secrets ready")
+    volumes:
+      - secrets:/run/arcade-secrets
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      secrets: {condition: service_completed_successfully}
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD_FILE: /run/arcade-secrets/db_password
+      POSTGRES_DB: ${DB_NAME:-threegames}
+    ports:
+      # Developer access only. Docker's PostgreSQL uses 55432 so it never clashes with one installed
+      # on this computer (5432). To point local tools at it, set DB_PORT=55432 in .env.
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - *secrets-mount
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      retries: 10
+      start_period: 120s   # the very first start creates the database, which can take a minute or two
+      start_interval: 2s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"   # inbox in the browser
+      - "127.0.0.1:1025:1025"   # SMTP, for a gateway running on this computer (Developer build)
+
+  gateway:
+    <<: *hardened
+    build: {context: ., dockerfile: docker/service.Dockerfile, args: {SERVICE: gateway}}
+    image: ai-arcade/gateway
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8300", "--no-server-header", "--no-proxy-headers"]
+    depends_on:
+      secrets: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-threegames}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD_FILE: /run/arcade-secrets/db_password
+      JWT_SECRET_FILE: /run/arcade-secrets/jwt_secret
+      INTERNAL_SECRET_FILE: /run/arcade-secrets/internal_secret
+      REDIS_URL: redis://redis:6379/0
+      # The page is plain HTTP on 3100 here, so cookies cannot be Secure. Put HTTPS in front
+      # (proxy/Caddyfile, see SECURITY.md) and set ARCADE_COOKIE_SECURE=true for real use.
+      SITE_URL: ${ARCADE_SITE_URL:-http://localhost:3100}
+      COOKIE_SECURE: ${ARCADE_COOKIE_SECURE:-false}
+      TRUSTED_PROXIES: web
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      MAIL_FROM: ${MAIL_FROM:-arcade@localhost}
+      MYSTERY_URL: http://mystery:8301
+      KITCHEN_URL: http://kitchen:8302
+      QUIZ_URL: http://quiz:8303
+      LOG_DIR: "off"   # no volume here: its logs are the container's stdout (docker compose logs gateway)
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes: [*secrets-mount]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8300/health', timeout=3)"]
+      <<: *game-health
+
+  mystery:
+    <<: *hardened
+    build: {context: ., dockerfile: docker/service.Dockerfile, args: {SERVICE: mystery}}
+    image: ai-arcade/mystery
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8301", "--no-server-header", "--no-proxy-headers"]
+    depends_on:
+      secrets: {condition: service_completed_successfully}
+    environment:
+      <<: *model
+      MYSTERY_DB: /data/mystery.db
+    ports:
+      - "127.0.0.1:8301:8301"   # internal: needs the gateway's secret; published on this computer for the report and checks
+    volumes:
+      - mystery-data:/data
+      - *secrets-mount
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8301/health', timeout=3)"]
+      <<: *game-health
+
+  kitchen:
+    <<: *hardened
+    build: {context: ., dockerfile: docker/service.Dockerfile, args: {SERVICE: kitchen}}
+    image: ai-arcade/kitchen
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8302", "--no-server-header", "--no-proxy-headers"]
+    depends_on:
+      secrets: {condition: service_completed_successfully}
+    environment:
+      <<: *model
+      CREWAI_DISABLE_TELEMETRY: "true"
+      OTEL_SDK_DISABLED: "true"
+    ports:
+      - "127.0.0.1:8302:8302"
+    volumes:
+      - kitchen-data:/data
+      - *secrets-mount
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8302/health', timeout=3)"]
+      <<: *game-health
+
+  quiz:
+    <<: *hardened
+    build: {context: ., dockerfile: docker/service.Dockerfile, args: {SERVICE: quiz}}
+    image: ai-arcade/quiz
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8303", "--no-server-header", "--no-proxy-headers"]
+    depends_on:
+      secrets: {condition: service_completed_successfully}
+    environment:
+      <<: *model
+    ports:
+      - "127.0.0.1:8303:8303"
+    volumes:
+      - quiz-data:/data
+      - *secrets-mount
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8303/health', timeout=3)"]
+      <<: *game-health
+
+  web:
+    <<: *hardened
+    build: {context: ., dockerfile: docker/web.Dockerfile}
+    image: ai-arcade/web
+    depends_on:
+      gateway: {condition: service_healthy}
+    environment:
+      NUXT_GATEWAY_URL: http://gateway:8300
+      NUXT_TRUST_PROXY: "false"
+    ports:
+      - "127.0.0.1:3100:3100"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      <<: *game-health
+
+volumes:
+  pgdata:
+  secrets:
+  mystery-data:
+  kitchen-data:
+  quiz-data:

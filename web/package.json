@@ -1,0 +1,25 @@
+{
+  "name": "ai-arcade-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "nuxt": "^4.7.1",
+    "three": "^0.187.0",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
+  },
+  "overrides": {
+    "readdir-glob": {
+      "minimatch": "^11.0.8"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.1.2"
+    }
+  }
+}
